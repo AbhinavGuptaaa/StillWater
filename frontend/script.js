@@ -1,5 +1,5 @@
 // For deployment, replace this with your FastAPI server's HTTPS address.
-const API_BASE = 'http://127.0.0.1:2200';
+const API_BASE = 'https://stillwater-r5pq.onrender.com';
 const $ = (id) => document.getElementById(id);
 const form = $('checkin');
 const pages = [...form.querySelectorAll('section')];
