@@ -1,35 +1,43 @@
 import joblib
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import pandas as pd
+from typing import Literal
 
 model = joblib.load('Mental_Health_Model.pkl')
+top_countries = ['Other', 'India', 'USA', 'Canada', 'Australia', 'UK', 'Germany', 'Mexico', 'Turkey', 'France']
 
 app = FastAPI()
 
 #A first Pydantic Model
 class StudentData(BaseModel):
-    age                     : int
-    gender                  : str
+    age                     : int = Field(..., ge=10, le=100)
+    gender                  : Literal['Male', 'Female']
     country                 : str
-    academic_level          : str
-    most_used_platform      : str
-    purpose_of_use          : str
-    avg_daily_usage_hours   : float
-    daily_unlocks           : int
-    study_hours             : float
-    physical_activity_hours : float
-    sleep_hours_per_night   : float
-    stress_level            : str
+    academic_level          : Literal['Undergraduate', 'Graduate', 'High School']
+    most_used_platform      : Literal['Facebook', 'LinkedIn', 'Instagram', 'Snapchat', 'Twitter', 'YouTube', 'TikTok', 'LINE',
+                                      'KakaoTalk', 'VKontakte', 'WhatsApp', 'WeChat']
+    purpose_of_use          : Literal['Networking', 'Education', 'Entertainment', 'News']
+    avg_daily_usage_hours   : float = Field(..., ge=0, le=24)
+    daily_unlocks           : int = Field(..., ge=0)
+    study_hours             : float = Field(..., ge=0, le=24)
+    physical_activity_hours : float = Field(..., ge=0, le=24)
+    sleep_hours_per_night   : float = Field(..., ge=0, le=24)
+    stress_level            : Literal['Medium', 'Low', 'Very High', 'High']
+
+
+# Describe what we send back
+class PredictionResponse(BaseModel):
+    predicted_mental_health_score: float
+
 
 
 @app.get('/')
 def greet():
     return {'message': 'Welcome to the Mental Health Prediction API'}
 
-top_countries = ['Other', 'India', 'USA', 'Canada', 'Australia', 'UK', 'Germany', 'Mexico', 'Turkey', 'France']
 
-@app.post('/predict')
+@app.post('/predict', response_model=PredictionResponse)
 def predict(data: StudentData):
 
 
@@ -50,3 +58,8 @@ def predict(data: StudentData):
         'Stress_Level'            : data.stress_level,
         'Grouped_country'         : country_group
     }])
+
+
+    prediction = model.predict(input_row)[0]
+
+    return PredictionResponse(predicted_mental_health_score=round(float(prediction),2))
