@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Stillwater · Student wellbeing</title>
+    <script>
+      try {
+        if (localStorage.getItem('stillwater.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {} // Storage may be disabled.
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 46 42" width="42" aria-hidden="true">
+          <circle cx="23" cy="16" r="13" fill="#ffb17e" />
+          <path
+            d="M3 22Q12 17 23 22T43 22M7 29Q15 25 23 29T39 29M14 36Q19 34 23 36T32 36"
+            stroke="#515498"
+            stroke-width="3.3"
+            stroke-linecap="round"
+            fill="none"
+          /></svg
+        >Stillwater
+      </div>
+      <button id="about"><span>i</span> How it works</button>
+      <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+        </svg>
+      </button>
+    </header>
+    <main>
+      <aside>
+        <div class="intro">
+          <small>STUDENT WELLBEING</small>
+          <h1>A moment<br />to <i>reflect.</i></h1>
+          <p>
+            Explore how your digital habits and daily routine relate to a model’s estimate of your
+            wellbeing.
+          </p>
+        </div>
+      </aside>
+      <article>
+        <div id="steps">
+          <nav aria-label="Progress"></nav>
+          <form id="checkin">
+            <section>
+              <h2 tabindex="-1">About you</h2>
+              <p>Let’s start with your student profile.</p>
+              <div class="grid">
+                <label
+                  >Age<input
+                    required
+                    name="age"
+                    type="number"
+                    min="10"
+                    max="100"
+                    placeholder="e.g. 20"
+                /></label>
+                <label>Gender<select required name="gender"></select></label>
+                <label class="wide"
+                  >Country<input
+                    required
+                    name="country"
+                    list="countries"
+                    pattern=".*\S.*"
+                    placeholder="Type or choose your country"
+                    autocomplete="country-name" /><datalist id="countries"></datalist
+                ></label>
+                <label class="wide"
+                  >Academic level<select required name="academic_level"></select
+                ></label>
+              </div>
+            </section>
+            <section hidden>
+              <h2 tabindex="-1">Digital habits</h2>
+              <p>Think about a typical day over the past week.</p>
+              <div class="grid">
+                <label class="wide"
+                  >Most used platform<select required name="most_used_platform"></select
+                ></label>
+                <label class="wide"
+                  >Main reason for using it<select required name="purpose_of_use"></select
+                ></label>
+                <label
+                  >Daily usage (hours)<input
+                    required
+                    name="avg_daily_usage_hours"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="any"
+                    placeholder="e.g. 4.5"
+                /></label>
+                <label
+                  >Daily phone unlocks<input
+                    required
+                    name="daily_unlocks"
+                    type="number"
+                    min="0"
+                    placeholder="e.g. 65"
+                /></label>
+              </div>
+            </section>
+            <section hidden>
+              <h2 tabindex="-1">Daily routine</h2>
+              <p>Enter your average hours per day and current stress level.</p>
+              <div class="grid">
+                <label
+                  >Study (hours)<input
+                    required
+                    name="study_hours"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="any"
+                    placeholder="e.g. 5"
+                /></label>
+                <label
+                  >Exercise (hours)<input
+                    required
+                    name="physical_activity_hours"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="any"
+                    placeholder="e.g. 1.5"
+                /></label>
+                <label class="wide"
+                  >Sleep per night (hours)<input
+                    required
+                    name="sleep_hours_per_night"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="any"
+                    placeholder="e.g. 7"
+                /></label>
+                <label class="wide"
+                  >Stress level<select required name="stress_level"></select
+                ></label>
+              </div>
+            </section>
+            <p id="error" role="alert"></p>
+            <div class="actions">
+              <button type="button" id="back">Back</button
+              ><button type="submit" class="primary" id="next">Continue</button>
+            </div>
+          </form>
+        </div>
+        <section hidden id="result" aria-live="polite">
+          <small>YOUR RESULT</small>
+          <h2 tabindex="-1">Estimated wellbeing score</h2>
+          <div class="score"><strong></strong> / 10</div>
+          <p>
+            This is the model’s estimate for the details you entered. It can’t assess your mental
+            health or diagnose a condition.
+          </p>
+          <div class="actions">
+            <button id="edit">Edit answers</button
+            ><button class="primary" id="reset">Start over</button>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer>Educational project only · This prediction is not a medical assessment.</footer>
+    <dialog aria-labelledby="info">
+      <h2 id="info">How it works</h2>
+      <p>
+        Answer 12 questions about your profile, digital habits and routine. Use a fictional example
+        if you’re just exploring.
+      </p>
+      <p>
+        When you request a score, this page sends your answers to the configured FastAPI server. A
+        trained random forest estimates the student wellbeing score. The page doesn’t save your
+        answers to browser storage.
+      </p>
+      <p>
+        The estimate reflects patterns in training data. It cannot explain causes or provide a
+        diagnosis.
+      </p>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </dialog>
+  </body>
+</html>
